@@ -649,7 +649,7 @@ mod platform {
     }
 
     fn pipe_name_wide(dir_hash: &str) -> Vec<u16> {
-        encode_wide(format!(r"\\.\pipe\MaaPetit-SI-{dir_hash}"))
+        encode_wide(format!(r"\\.\pipe\Xvchrome-SI-{dir_hash}"))
     }
 
     fn current_user_sid_string() -> Option<String> {
@@ -1248,7 +1248,7 @@ mod platform {
     }
 
     fn sock_path_fits(base: &Path, dir_hash: &str) -> bool {
-        base.join(format!("mp-{dir_hash}.sock"))
+        base.join(format!("xv-{dir_hash}.sock"))
             .as_os_str()
             .len()
             <= MAX_SOCK_PATH_BYTES
@@ -1263,22 +1263,22 @@ mod platform {
             }
         }
 
-        let temp_candidate = std::env::temp_dir().join(format!("mp-{uid}"));
+        let temp_candidate = std::env::temp_dir().join(format!("xv-{uid}"));
         if sock_path_fits(&temp_candidate, dir_hash) {
             if let Ok(dir) = ensure_private_user_dir(&temp_candidate, uid) {
                 return Ok(dir);
             }
         }
 
-        let fallback = PathBuf::from(format!("/tmp/mp-{uid}"));
+        let fallback = PathBuf::from(format!("/tmp/xv-{uid}"));
         ensure_private_user_dir(&fallback, uid)
     }
 
     pub(super) fn lock_and_sock_paths(dir_hash: &str) -> Result<(PathBuf, PathBuf), String> {
         let base = runtime_dir(dir_hash)?;
         Ok((
-            base.join(format!("mp-{dir_hash}.lock")),
-            base.join(format!("mp-{dir_hash}.sock")),
+            base.join(format!("xv-{dir_hash}.lock")),
+            base.join(format!("xv-{dir_hash}.sock")),
         ))
     }
 

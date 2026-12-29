@@ -20,9 +20,12 @@ export function useWindowChromeSync(bindings: AppBindings) {
 
     // 优先使用 title 字段（支持国际化），否则使用 name + version
     // 注意：协议规定 title 默认为 name + version，不是 label + version
+    const localizedTitle = projectInterface.title
+      ? resolveI18nText(projectInterface.title, translations)
+      : null;
     let title: string;
-    if (projectInterface.title) {
-      title = resolveI18nText(projectInterface.title, translations);
+    if (localizedTitle) {
+      title = localizedTitle;
     } else {
       const version = projectInterface.version;
       title = version ? `${projectInterface.name} ${version}` : projectInterface.name;
@@ -30,9 +33,9 @@ export function useWindowChromeSync(bindings: AppBindings) {
 
     setWindowTitle(title);
 
-    // 同时更新托盘 tooltip（只显示项目名称）
+    // 同时更新托盘 tooltip（优先显示 title，否则显示项目名称）
     if (isTauri()) {
-      invoke('update_tray_tooltip', { tooltip: projectInterface.name }).catch((err) => {
+      invoke('update_tray_tooltip', { tooltip: localizedTitle || projectInterface.name }).catch((err) => {
         log.warn('设置托盘 tooltip 失败:', err);
       });
     }
